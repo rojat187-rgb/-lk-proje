@@ -22,18 +22,18 @@ jobs:
       - name: Dosyalari Hazirla ve Capacitor Kur
         run: |
           mkdir -p www assets
-          cp -r *.html *.css *.js *.mp3 *.ogg *.wav *.png *.jpg *.webp *.svg www/ 2>/dev/null || true
+          # Kök dizindeki ve alt klasörlerdeki tüm web dosyalarını güvenli kopyala
+          find . -maxdepth 3 -not -path '*/.*' -not -path './www*' -not -path './assets*' -not -path './node_modules*' -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" -o -name "*.mp3" -o -name "*.ogg" -o -name "*.wav" -o -name "*.png" -o -name "*.jpg" -o -name "*.webp" -o -name "*.svg" \) -exec cp --parents {} www/ \;
           cp icon.png assets/icon.png 2>/dev/null || true
-          npm init -y
+          echo '{"name": "blue-route-app", "version": "1.0.0"}' > package.json
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "Blue Route" "com.blueroute.portgame" --web-dir=www
           npx cap add android
           npx capacitor-assets generate --android || true
 
-      - name: Ekrani Dikey Kilitle ve Maven Hiz Sinirini As
+      - name: Ekrani Dikey Kilitle
         run: |
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/g' android/app/src/main/AndroidManifest.xml
-          find android -name "*.gradle" -exec sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' {} +
           npx cap sync
 
       - name: Android APK Derle
