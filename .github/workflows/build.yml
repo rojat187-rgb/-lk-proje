@@ -30,16 +30,17 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android || true
 
-      - name: Ekrani Dikey (Portrait) Kilitle
+      - name: Ekrani Dikey (Portrait) Kilitle ve Sunucu Yedegi Ekle
         run: |
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/mavenCentral()/maven { url "https:\/\/https://googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
           npx cap sync
 
       - name: Android APK Derle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: APK Dosyasini Indirmeye Hazirla
         uses: actions/upload-artifact@v4
