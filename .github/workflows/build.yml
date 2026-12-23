@@ -1,0 +1,43 @@
+name: Build Android APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Dosyalari Hazirla ve Capacitor Kur
+        run: |
+          mkdir -p www assets
+          cp -r *.html *.css *.js *.mp3 *.ogg *.wav *.png *.jpg *.webp *.svg www/ 2>/dev/null || true
+          cp icon.png assets/icon.png 2>/dev/null || true
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npx cap init "Blue Route" "com.blueroute.portgame" --web-dir=www
+          npx cap add android
+          npx capacitor-assets generate --android || true
+
+      - name: Ekrani Dikey (Portrait) Kilitle
+        run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/g' android/app/src/main/AndroidManifest.xml
+          npx cap sync
+
+      - name: Android APK Derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK Dosyasini Indirmeye Hazirla
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blue-Route-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
