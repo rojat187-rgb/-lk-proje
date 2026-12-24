@@ -25,9 +25,9 @@ jobs:
           # Kök dizindeki ve alt klasörlerdeki tüm web dosyalarını güvenli kopyala
           find . -maxdepth 3 -not -path '*/.*' -not -path './www*' -not -path './assets*' -not -path './node_modules*' -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" -o -name "*.mp3" -o -name "*.ogg" -o -name "*.wav" -o -name "*.png" -o -name "*.jpg" -o -name "*.webp" -o -name "*.svg" \) -exec cp --parents {} www/ \;
           cp icon.png assets/icon.png 2>/dev/null || true
-          echo '{"name": "blue-route-app", "version": "1.0.0"}' > package.json
+          echo '{"name": "navisoria-port-fleet-tycoon", "version": "1.0.0"}' > package.json
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
-          npx cap init "Blue Route" "com.blueroute.portgame" --web-dir=www
+          npx cap init "Navisoria: Port & Fleet Tycoon" "com.navisoria.portfleettycoon" --web-dir=www
           npx cap add android
           npx capacitor-assets generate --android || true
 
@@ -45,6 +45,6 @@ jobs:
       - name: APK Dosyasini Indirmeye Hazirla
         uses: actions/upload-artifact@v4
         with:
-          name: Blue-Route-APK
+          name: Navisoria-Port-Fleet-Tycoon-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           
